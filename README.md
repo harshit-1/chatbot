@@ -32,32 +32,6 @@ python3 test_pipeline.py
 | `app.py` | Stages 1 & 5 (UI) | Streamlit front end wiring every stage together, with the progress-indicator UX (retrieving data / generating query / creating visualization) |
 | `test_pipeline.py` | — | Runs the pipeline end-to-end from the CLI for debugging/learning |
 
-## The one deliberate simplification: MockLLM
-
-Instead of calling a real model, `MockLLM` reuses the retrieved few-shot
-example's SQL directly, and turns result rows into a sentence with simple
-string formatting. This isn't cheating on the concept — it's what a real
-LLM effectively does when given a near-identical worked example in
-context, minus the model's ability to generalize to genuinely novel
-phrasing. The `BaseLLM` interface is the real point: swap `MockLLM` for
-`BedrockLLM` in `app.py` and nothing else in the codebase changes, because
-every other module only depends on `.invoke(prompt) -> str`. That's the
-same seam that made testing "a host of LLMs" cheap in the real project.
-
-## A real limitation this exposed (worth knowing for interviews)
-
-While tuning the guardrail threshold, a question like "What is the
-weather like today" initially scored *above* the scope threshold — not
-because it was topically related, but because it shared generic words
-("what", "is", "the") with the few-shot examples. This is a textbook
-weakness of bag-of-words / naive similarity retrieval: it measures word
-overlap, not meaning. Real embedding models (which is what Bedrock would
-provide) are much more robust to this because they encode semantic
-similarity, not just shared vocabulary — but even then, production
-systems often pair a similarity-based pre-filter with an LLM-based
-classifier as a second opinion, precisely because no single technique is
-airtight on its own. This is a legitimate, specific thing you can say if
-asked "what are the limitations of this kind of guardrail."
 
 ## Extending this
 
